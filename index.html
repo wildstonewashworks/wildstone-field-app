@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wildstone">
+<title>Wildstone Field App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stone: #1a1a1a;
+    --stone-mid: #2a2a2a;
+    --stone-light: #3a3a3a;
+    --border: #333;
+    --accent: #e8d5a3;
+    --accent-dark: #c4a96b;
+    --text: #f0ece4;
+    --text-dim: #888;
+    --danger: #e05555;
+    --success: #5aab6e;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--stone);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100dvh; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* ── LOGIN SCREEN ── */
+  #screen-login {
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    background: var(--stone);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #screen-login::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(232,213,163,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .login-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    line-height: 1;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .login-sub {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: center;
+    margin-bottom: 64px;
+  }
+
+  .login-card {
+    background: var(--stone-mid);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .login-card h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .login-card p {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .btn-google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: var(--stone);
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-google:active { transform: scale(0.97); background: var(--accent-dark); }
+
+  .btn-google svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+  .setup-note {
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    padding: calc(var(--safe-top) + 16px) 20px 16px;
+    background: var(--stone-mid);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-back {
+    width: 36px; height: 36px;
+    background: var(--stone-light);
+    border: none;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    color: var(--text);
+  }
+
+  .header-back:active { opacity: 0.7; }
+
+  .header-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    flex: 1;
+  }
+
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  .icon-btn {
+    width: 36px; height: 36px;
+    background: var(--stone-light);
+    border: none;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 18px;
+  }
+
+  .icon-btn:active { opacity: 0.7; }
+
+  /* ── JOBS SCREEN ── */
+  #screen-jobs { background: var(--stone); }
+
+  .search-bar {
+    padding: 12px 20px;
+    background: var(--stone-mid);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--stone-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-input::placeholder { color: var(--text-dim); }
+  .search-input:focus { border-color: var(--accent-dark); }
+
+  .jobs-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .job-card {
+    background: var(--stone-mid);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .job-card:active { transform: scale(0.98); border-color: var(--accent-dark); }
+
+  .job-icon {
+    width: 44px; height: 44px;
+    background: var(--stone-light);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .job-info { flex: 1; overflow: hidden; }
+
+  .job-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .job-meta {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .job-arrow { color: var(--text-dim); font-size: 18px; }
+
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .empty-icon { font-size: 48px; opacity: 0.3; }
+  .empty-title { font-weight: 600; font-size: 16px; color: var(--text-dim); }
+  .empty-sub { font-size: 13px; color: var(--text-dim); opacity: 0.7; line-height: 1.5; }
+
+  /* ── FOLDERS SCREEN ── */
+  #screen-folders { background: var(--stone); }
+
+  .folders-grid {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .folder-card {
+    background: var(--stone-mid);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .folder-card:active { transform: scale(0.96); border-color: var(--accent-dark); }
+
+  .folder-card.before { border-top: 3px solid #5a9be8; }
+  .folder-card.after { border-top: 3px solid var(--success); }
+  .folder-card.documents { border-top: 3px solid var(--accent); }
+
+  .folder-emoji { font-size: 32px; }
+  .folder-name { font-weight: 600; font-size: 14px; color: var(--text); }
+  .folder-count { font-size: 12px; color: var(--text-dim); }
+
+  .job-detail-info {
+    padding: 16px 20px;
+    background: var(--stone-mid);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 16px;
+  }
+
+  .detail-chip {
+    background: var(--stone-light);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── GALLERY SCREEN ── */
+  #screen-gallery { background: var(--stone); }
+
+  .gallery-toolbar {
+    padding: 12px 20px;
+    display: flex;
+    gap: 10px;
+    background: var(--stone-mid);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .btn-capture {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px;
+    background: var(--accent);
+    color: var(--stone);
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-capture:active { transform: scale(0.97); background: var(--accent-dark); }
+
+  .btn-capture.video { background: var(--stone-light); color: var(--text); border: 1px solid var(--border); flex: 0 0 auto; padding: 14px 18px; }
+  .btn-capture.video:active { background: var(--stone); }
+
+  .gallery-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+  }
+
+  .gallery-item {
+    aspect-ratio: 1;
+    position: relative;
+    background: var(--stone-mid);
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .gallery-item img,
+  .gallery-item video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gallery-item .video-badge {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .gallery-item .uploading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .gallery-item .upload-done {
+    position: absolute;
+    top: 6px; right: 6px;
+    background: var(--success);
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+
+  /* ── HIDDEN FILE INPUT ── */
+  #file-input { display: none; }
+  #video-input { display: none; }
+
+  /* ── UPLOAD PROGRESS TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: calc(var(--safe-bottom) + 20px);
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--stone-mid);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    z-index: 999;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--success); }
+  .toast.error { border-color: var(--danger); }
+
+  /* ── SPINNER ── */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── LOADING OVERLAY ── */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,26,26,0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    z-index: 500;
+    backdrop-filter: blur(4px);
+  }
+
+  .loading-overlay.hidden { display: none; }
+  .loading-overlay .spinner { width: 36px; height: 36px; border-width: 3px; }
+  .loading-overlay p { font-size: 14px; color: var(--text-dim); }
+
+  /* ── USER BADGE ── */
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--stone-light);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+
+  .user-avatar {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--stone);
+    overflow: hidden;
+  }
+
+  .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ── SETUP MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.hidden { display: none; }
+
+  .modal-sheet {
+    background: var(--stone-mid);
+    border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 24px calc(var(--safe-bottom) + 24px);
+    width: 100%;
+    max-height: 80dvh;
+    overflow-y: auto;
+  }
+
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 24px;
+  }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .modal-body { font-size: 13px; color: var(--text-dim); line-height: 1.7; margin-bottom: 20px; }
+
+  .config-field { margin-bottom: 16px; }
+  .config-label { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; display: block; }
+  .config-input {
+    width: 100%;
+    background: var(--stone-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .config-input:focus { border-color: var(--accent-dark); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: var(--stone);
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .btn-primary:active { background: var(--accent-dark); }
+
+  .btn-danger {
+    width: 100%;
+    padding: 15px;
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .code-block {
+    background: var(--stone);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--accent);
+    word-break: break-all;
+    margin: 8px 0 16px;
+    line-height: 1.5;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 0; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    padding: 12px 20px calc(var(--safe-bottom) + 12px);
+    background: var(--stone-mid);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-size: 10px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 6px;
+    border-radius: 8px;
+  }
+
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn span:first-child { font-size: 20px; }
+
+  /* ── LIGHTBOX ── */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .lightbox.hidden { display: none; }
+
+  .lightbox img, .lightbox video {
+    max-width: 100%;
+    max-height: 80dvh;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+
+  .lightbox-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .lightbox-btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lightbox-btn.close { background: var(--stone-light); color: var(--text); }
+  .lightbox-btn.delete { background: var(--danger); color: white; }
+</style>
+</head>
+<body>
+
+<!-- ══ SCREEN: LOGIN ══ -->
+<div id="screen-login" class="screen active">
+  <div class="login-logo">WILDSTONE</div>
+  <div class="login-sub">WashWorks Field App</div>
+  <div class="login-card">
+    <h2>Sign In</h2>
+    <p>Use your Wildstone Google Workspace account to access your jobs and upload photos directly to Drive.</p>
+    <button class="btn-google" onclick="handleGoogleLogin()">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <div class="setup-note">First time? Tap the ⚙ button after signing in to connect your Google Drive folder.</div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: JOBS ══ -->
+<div id="screen-jobs" class="screen">
+  <div class="app-header">
+    <div class="header-logo">WILDSTONE</div>
+    <div class="header-actions">
+      <div class="user-badge" onclick="showSettingsModal()">
+        <div class="user-avatar" id="user-avatar">B</div>
+        <span id="user-name-short">Brad</span>
+      </div>
+      <button class="icon-btn" onclick="showSettingsModal()" title="Settings">⚙</button>
+    </div>
+  </div>
+  <div class="search-bar">
+    <input class="search-input" type="search" placeholder="Search jobs..." id="job-search" oninput="filterJobs(this.value)">
+  </div>
+  <div class="jobs-list" id="jobs-list">
+    <div class="empty-state" id="jobs-empty">
+      <div class="empty-icon">📂</div>
+      <div class="empty-title">No jobs loaded</div>
+      <div class="empty-sub">Configure your Drive folder in Settings, then your job folders will appear here.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: FOLDERS ══ -->
+<div id="screen-folders" class="screen">
+  <div class="app-header">
+    <button class="header-back" onclick="goBack()">←</button>
+    <div class="header-title" id="folder-job-name">Job Name</div>
+  </div>
+  <div class="job-detail-info">
+    <div class="detail-chip">📁 <span id="folder-drive-path">Google Drive</span></div>
+  </div>
+  <div class="folders-grid" id="folders-grid">
+    <!-- Folder cards injected here -->
+  </div>
+</div>
+
+<!-- ══ SCREEN: GALLERY ══ -->
+<div id="screen-gallery" class="screen">
+  <div class="app-header">
+    <button class="header-back" onclick="goBack()">←</button>
+    <div class="header-title" id="gallery-folder-name">Before Pictures</div>
+    <div class="header-actions">
+      <div id="upload-count-badge" style="font-size:12px;color:var(--text-dim);"></div>
+    </div>
+  </div>
+  <div class="gallery-toolbar">
+    <button class="btn-capture" onclick="triggerPhotoCapture()">
+      📷 Take Photo
+    </button>
+    <button class="btn-capture" onclick="triggerMultiPhoto()">
+      🖼 Multi
+    </button>
+    <button class="btn-capture video" onclick="triggerVideoCapture()">
+      🎥
+    </button>
+  </div>
+  <div class="gallery-grid" id="gallery-grid">
+    <!-- Media items injected here -->
+  </div>
+  <input type="file" id="file-input" accept="image/*" capture="environment" onchange="handleFileSelect(event)">
+  <input type="file" id="multi-input" accept="image/*" multiple onchange="handleFileSelect(event)">
+  <input type="file" id="video-input" accept="video/*" capture="environment" onchange="handleFileSelect(event)">
+</div>
+
+<!-- ══ LOADING OVERLAY ══ -->
+<div class="loading-overlay hidden" id="loading-overlay">
+  <div class="spinner"></div>
+  <p id="loading-text">Loading...</p>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<!-- ══ LIGHTBOX ══ -->
+<div class="lightbox hidden" id="lightbox">
+  <img id="lightbox-img" src="" style="display:none">
+  <video id="lightbox-video" src="" controls style="display:none"></video>
+  <div class="lightbox-actions">
+    <button class="lightbox-btn close" onclick="closeLightbox()">Close</button>
+    <button class="lightbox-btn delete" onclick="deleteCurrentItem()">🗑 Delete</button>
+  </div>
+</div>
+
+<!-- ══ SETTINGS MODAL ══ -->
+<div class="modal-overlay hidden" id="settings-modal" onclick="closeSettingsOnOverlay(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Settings</div>
+    <div class="modal-body">Connect your Google Drive jobs folder and configure the app.</div>
+
+    <div class="config-field">
+      <label class="config-label">Root Jobs Folder ID</label>
+      <input class="config-input" id="config-folder-id" placeholder="Paste Drive folder ID here" value="">
+      <div style="font-size:11px;color:var(--text-dim);margin-top:6px;">Open your Jobs folder in Google Drive → copy the ID from the URL after /folders/</div>
+    </div>
+
+    <div class="config-field">
+      <label class="config-label">Google Client ID</label>
+      <input class="config-input" id="config-client-id" placeholder="your-client-id.apps.googleusercontent.com" value="">
+      <div style="font-size:11px;color:var(--text-dim);margin-top:6px;">From Google Cloud Console → OAuth 2.0 Client IDs</div>
+    </div>
+
+    <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+    <button class="btn-danger" onclick="signOut()">Sign Out</button>
+
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
+      <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px;">Setup Guide</div>
+      <div class="modal-body">
+        <strong style="color:var(--text);">1. Google Cloud Console</strong><br>
+        Go to console.cloud.google.com → Create project → Enable Google Drive API<br><br>
+        <strong style="color:var(--text);">2. OAuth Credentials</strong><br>
+        Create OAuth 2.0 Client ID → Web Application → Add your app URL to authorized origins<br><br>
+        <strong style="color:var(--text);">3. Drive Folder</strong><br>
+        Create a "Wildstone Jobs" folder in Drive → Open it → copy the ID from the URL<br><br>
+        <strong style="color:var(--text);">4. Folder Structure</strong><br>
+        Each job folder should contain: "Before Pictures", "After Pictures", "Documents"
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// WILDSTONE FIELD APP - Core Logic
+// ══════════════════════════════════════════════
+
+const APP = {
+  version: '1.0.0',
+  clientId: localStorage.getItem('ws_client_id') || '',
+  rootFolderId: localStorage.getItem('ws_root_folder') || '',
+  token: null,
+  user: null,
+  currentJob: null,
+  currentFolder: null,
+  currentFolderId: null,
+  galleryItems: [],
+  lightboxIndex: -1,
+  screenHistory: ['screen-login'],
+};
+
+const SCOPES = 'https://www.googleapis.com/auth/drive';
+
+// ── SCREEN NAVIGATION ──────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id !== APP.screenHistory[APP.screenHistory.length - 1]) {
+    APP.screenHistory.push(id);
+  }
+}
+
+function goBack() {
+  APP.screenHistory.pop();
+  const prev = APP.screenHistory[APP.screenHistory.length - 1] || 'screen-login';
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(prev).classList.add('active');
+}
+
+// ── LOADING ────────────────────────────────────
+function showLoading(text = 'Loading...') {
+  document.getElementById('loading-text').textContent = text;
+  document.getElementById('loading-overlay').classList.remove('hidden');
+}
+
+function hideLoading() {
+  document.getElementById('loading-overlay').classList.add('hidden');
+}
+
+// ── TOAST ──────────────────────────────────────
+let toastTimer;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); }, 3000);
+}
+
+// ── SETTINGS ───────────────────────────────────
+function showSettingsModal() {
+  document.getElementById('config-folder-id').value = APP.rootFolderId;
+  document.getElementById('config-client-id').value = APP.clientId;
+  document.getElementById('settings-modal').classList.remove('hidden');
+}
+
+function closeSettingsOnOverlay(e) {
+  if (e.target === document.getElementById('settings-modal')) {
+    document.getElementById('settings-modal').classList.add('hidden');
+  }
+}
+
+function saveSettings() {
+  APP.rootFolderId = document.getElementById('config-folder-id').value.trim();
+  APP.clientId = document.getElementById('config-client-id').value.trim();
+  localStorage.setItem('ws_root_folder', APP.rootFolderId);
+  localStorage.setItem('ws_client_id', APP.clientId);
+  document.getElementById('settings-modal').classList.add('hidden');
+  showToast('✅ Settings saved', 'success');
+  if (APP.token) loadJobs();
+}
+
+// ── GOOGLE AUTH ────────────────────────────────
+function handleGoogleLogin() {
+  if (!APP.clientId) {
+    // Demo mode for testing without OAuth configured
+    showToast('⚠ Configure Client ID in Settings first', 'error');
+    enterDemoMode();
+    return;
+  }
+  const params = new URLSearchParams({
+    client_id: APP.clientId,
+    redirect_uri: window.location.origin + window.location.pathname,
+    response_type: 'token',
+    scope: SCOPES,
+    include_granted_scopes: 'true',
+  });
+  window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params;
+}
+
+function checkAuthCallback() {
+  const hash = window.location.hash;
+  if (hash.includes('access_token')) {
+    const params = new URLSearchParams(hash.substring(1));
+    APP.token = params.get('access_token');
+    localStorage.setItem('ws_token', APP.token);
+    // Clean URL
+    history.replaceState(null, '', window.location.pathname);
+    onAuthenticated();
+  } else if (localStorage.getItem('ws_token')) {
+    APP.token = localStorage.getItem('ws_token');
+    onAuthenticated();
+  }
+}
+
+async function onAuthenticated() {
+  showLoading('Getting your account...');
+  try {
+    const res = await gapi('https://www.googleapis.com/oauth2/v3/userinfo');
+    if (!res.ok) throw new Error('Token expired');
+    APP.user = await res.json();
+    updateUserUI();
+    showScreen('screen-jobs');
+    await loadJobs();
+  } catch (e) {
+    localStorage.removeItem('ws_token');
+    APP.token = null;
+    hideLoading();
+    showToast('Session expired. Please sign in again.', 'error');
+  }
+}
+
+function updateUserUI() {
+  if (!APP.user) return;
+  const name = APP.user.given_name || APP.user.name || 'Brad';
+  document.getElementById('user-name-short').textContent = name;
+  const av = document.getElementById('user-avatar');
+  if (APP.user.picture) {
+    av.innerHTML = `<img src="${APP.user.picture}" alt="">`;
+  } else {
+    av.textContent = name[0].toUpperCase();
+  }
+}
+
+function signOut() {
+  localStorage.removeItem('ws_token');
+  APP.token = null;
+  APP.user = null;
+  document.getElementById('settings-modal').classList.add('hidden');
+  showScreen('screen-login');
+  APP.screenHistory = ['screen-login'];
+}
+
+// ── GOOGLE DRIVE API ───────────────────────────
+function gapi(url, options = {}) {
+  return fetch(url, {
+    ...options,
+    headers: {
+      'Authorization': 'Bearer ' + APP.token,
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    }
+  });
+}
+
+async function loadJobs() {
+  if (!APP.rootFolderId) {
+    hideLoading();
+    document.getElementById('jobs-empty').style.display = 'flex';
+    document.getElementById('jobs-list').innerHTML = '';
+    document.getElementById('jobs-list').appendChild(document.getElementById('jobs-empty'));
+    showToast('⚙ Configure your Drive folder ID in Settings', '');
+    return;
+  }
+  showLoading('Loading jobs...');
+  try {
+    const res = await gapi(`https://www.googleapis.com/drive/v3/files?q='${APP.rootFolderId}'+in+parents+and+mimeType='application/vnd.google-apps.folder'+and+trashed=false&fields=files(id,name,modifiedTime)&orderBy=name`);
+    const data = await res.json();
+    renderJobs(data.files || []);
+  } catch (e) {
+    showToast('Failed to load jobs: ' + e.message, 'error');
+  }
+  hideLoading();
+}
+
+let allJobs = [];
+function renderJobs(jobs) {
+  allJobs = jobs;
+  const list = document.getElementById('jobs-list');
+  list.innerHTML = '';
+  if (!jobs.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📂</div><div class="empty-title">No job folders found</div><div class="empty-sub">Create customer folders inside your Wildstone Jobs Drive folder.</div></div>`;
+    return;
+  }
+  jobs.forEach(job => {
+    const card = document.createElement('div');
+    card.className = 'job-card';
+    card.innerHTML = `
+      <div class="job-icon">🏠</div>
+      <div class="job-info">
+        <div class="job-name">${job.name}</div>
+        <div class="job-meta">Modified ${formatDate(job.modifiedTime)}</div>
+      </div>
+      <div class="job-arrow">›</div>
+    `;
+    card.onclick = () => openJob(job);
+    list.appendChild(card);
+  });
+}
+
+function filterJobs(query) {
+  const filtered = allJobs.filter(j => j.name.toLowerCase().includes(query.toLowerCase()));
+  renderJobs(filtered);
+}
+
+// ── JOB FOLDERS ───────────────────────────────
+async function openJob(job) {
+  APP.currentJob = job;
+  document.getElementById('folder-job-name').textContent = job.name;
+  document.getElementById('folder-drive-path').textContent = job.name;
+  showScreen('screen-folders');
+  showLoading('Loading folders...');
+
+  try {
+    const res = await gapi(`https://www.googleapis.com/drive/v3/files?q='${job.id}'+in+parents+and+mimeType='application/vnd.google-apps.folder'+and+trashed=false&fields=files(id,name)&orderBy=name`);
+    const data = await res.json();
+    const subfolders = data.files || [];
+
+    // Auto-create standard folders if missing
+    const needed = ['Before Pictures', 'After Pictures', 'Documents'];
+    const existing = subfolders.map(f => f.name);
+    for (const name of needed) {
+      if (!existing.includes(name)) {
+        await createFolder(name, job.id);
+      }
+    }
+
+    // Re-fetch after creation
+    const res2 = await gapi(`https://www.googleapis.com/drive/v3/files?q='${job.id}'+in+parents+and+mimeType='application/vnd.google-apps.folder'+and+trashed=false&fields=files(id,name)&orderBy=name`);
+    const data2 = await res2.json();
+    renderFolders(data2.files || []);
+  } catch (e) {
+    showToast('Error loading folders: ' + e.message, 'error');
+  }
+  hideLoading();
+}
+
+async function createFolder(name, parentId) {
+  await gapi('https://www.googleapis.com/drive/v3/files', {
+    method: 'POST',
+    body: JSON.stringify({
+      name,
+      mimeType: 'application/vnd.google-apps.folder',
+      parents: [parentId],
+    })
+  });
+}
+
+function getFolderStyle(name) {
+  if (name.toLowerCase().includes('before')) return { cls: 'before', emoji: '📷' };
+  if (name.toLowerCase().includes('after')) return { cls: 'after', emoji: '✅' };
+  if (name.toLowerCase().includes('doc')) return { cls: 'documents', emoji: '📄' };
+  return { cls: '', emoji: '📁' };
+}
+
+function renderFolders(folders) {
+  const grid = document.getElementById('folders-grid');
+  grid.innerHTML = '';
+  folders.forEach(folder => {
+    const style = getFolderStyle(folder.name);
+    const card = document.createElement('div');
+    card.className = `folder-card ${style.cls}`;
+    card.innerHTML = `
+      <div class="folder-emoji">${style.emoji}</div>
+      <div class="folder-name">${folder.name}</div>
+    `;
+    card.onclick = () => openFolder(folder);
+    grid.appendChild(card);
+  });
+}
+
+// ── GALLERY ────────────────────────────────────
+async function openFolder(folder) {
+  APP.currentFolder = folder;
+  APP.currentFolderId = folder.id;
+  document.getElementById('gallery-folder-name').textContent = folder.name;
+  showScreen('screen-gallery');
+  await loadGallery();
+}
+
+async function loadGallery() {
+  showLoading('Loading files...');
+  try {
+    const res = await gapi(`https://www.googleapis.com/drive/v3/files?q='${APP.currentFolderId}'+in+parents+and+trashed=false&fields=files(id,name,mimeType,thumbnailLink,webViewLink,size)&orderBy=createdTime+desc`);
+    const data = await res.json();
+    APP.galleryItems = data.files || [];
+    renderGallery();
+  } catch (e) {
+    showToast('Error loading files: ' + e.message, 'error');
+  }
+  hideLoading();
+}
+
+function renderGallery() {
+  const grid = document.getElementById('gallery-grid');
+  grid.innerHTML = '';
+  document.getElementById('upload-count-badge').textContent = APP.galleryItems.length + ' files';
+
+  if (!APP.galleryItems.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;padding:40px;text-align:center;color:var(--text-dim);font-size:13px;">No files yet. Take your first photo!</div>`;
+    return;
+  }
+
+  APP.galleryItems.forEach((file, i) => {
+    const item = document.createElement('div');
+    item.className = 'gallery-item';
+    const isVideo = file.mimeType.startsWith('video/');
+    if (isVideo) {
+      item.innerHTML = `<div style="width:100%;height:100%;background:var(--stone-light);display:flex;align-items:center;justify-content:center;font-size:28px;">🎥</div><div class="video-badge">VIDEO</div>`;
+    } else if (file.thumbnailLink) {
+      item.innerHTML = `<img src="${file.thumbnailLink}" loading="lazy" alt="">`;
+    } else {
+      item.innerHTML = `<div style="width:100%;height:100%;background:var(--stone-light);display:flex;align-items:center;justify-content:center;font-size:28px;">🖼</div>`;
+    }
+    item.onclick = () => openLightbox(i);
+    grid.appendChild(item);
+  });
+}
+
+// ── FILE CAPTURE ───────────────────────────────
+function triggerPhotoCapture() {
+  document.getElementById('file-input').click();
+}
+
+function triggerMultiPhoto() {
+  document.getElementById('multi-input').click();
+}
+
+function triggerVideoCapture() {
+  document.getElementById('video-input').click();
+}
+
+async function handleFileSelect(event) {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+  event.target.value = ''; // Reset so same file can be selected again
+
+  showToast(`⬆ Uploading ${files.length} file${files.length > 1 ? 's' : ''}...`);
+
+  let success = 0;
+  for (const file of files) {
+    try {
+      await uploadFileToDrive(file);
+      success++;
+    } catch (e) {
+      showToast('Upload failed: ' + e.message, 'error');
+    }
+  }
+
+  if (success > 0) {
+    showToast(`✅ ${success} file${success > 1 ? 's' : ''} uploaded to Drive`, 'success');
+    await loadGallery();
+  }
+}
+
+async function uploadFileToDrive(file) {
+  const metadata = {
+    name: generateFilename(file),
+    parents: [APP.currentFolderId],
+  };
+
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+  form.append('file', file);
+
+  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + APP.token },
+    body: form,
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error?.message || 'Upload failed');
+  }
+
+  return await res.json();
+}
+
+function generateFilename(file) {
+  const ext = file.name.split('.').pop() || (file.type.includes('video') ? 'mp4' : 'jpg');
+  const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const job = APP.currentJob?.name?.replace(/[^a-zA-Z0-9]/g, '_') || 'job';
+  return `${job}_${ts}.${ext}`;
+}
+
+// ── LIGHTBOX ───────────────────────────────────
+function openLightbox(index) {
+  APP.lightboxIndex = index;
+  const file = APP.galleryItems[index];
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lightbox-img');
+  const vid = document.getElementById('lightbox-video');
+
+  if (file.mimeType.startsWith('video/')) {
+    img.style.display = 'none';
+    vid.style.display = 'block';
+    vid.src = `https://drive.google.com/uc?id=${file.id}&export=download`;
+  } else {
+    vid.style.display = 'none';
+    img.style.display = 'block';
+    img.src = file.thumbnailLink || '';
+  }
+
+  lb.classList.remove('hidden');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.add('hidden');
+  document.getElementById('lightbox-video').pause();
+}
+
+async function deleteCurrentItem() {
+  if (APP.lightboxIndex < 0) return;
+  const file = APP.galleryItems[APP.lightboxIndex];
+  if (!confirm(`Delete "${file.name}"?`)) return;
+  try {
+    await gapi(`https://www.googleapis.com/drive/v3/files/${file.id}`, { method: 'DELETE' });
+    closeLightbox();
+    showToast('🗑 File deleted', '');
+    await loadGallery();
+  } catch (e) {
+    showToast('Delete failed: ' + e.message, 'error');
+  }
+}
+
+// ── DEMO MODE ──────────────────────────────────
+function enterDemoMode() {
+  APP.token = 'DEMO';
+  APP.user = { given_name: 'Brad', name: 'Brad Hall' };
+  updateUserUI();
+  showScreen('screen-jobs');
+
+  // Mock data
+  allJobs = [
+    { id: 'demo1', name: '123 Main St - Smith', modifiedTime: new Date().toISOString() },
+    { id: 'demo2', name: '456 Oak Ave - Johnson', modifiedTime: new Date().toISOString() },
+    { id: 'demo3', name: '789 Pine Cres - Williams', modifiedTime: new Date().toISOString() },
+    { id: 'demo4', name: '321 Elm Blvd - Davis', modifiedTime: new Date().toISOString() },
+  ];
+  renderJobs(allJobs);
+  showToast('👀 Demo mode — connect Drive in Settings', '');
+}
+
+// ── UTILS ──────────────────────────────────────
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const now = new Date();
+  const diff = (now - d) / 1000;
+  if (diff < 86400) return 'Today';
+  if (diff < 172800) return 'Yesterday';
+  return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+}
+
+// ── INIT ───────────────────────────────────────
+window.addEventListener('load', () => {
+  APP.clientId = localStorage.getItem('ws_client_id') || '';
+  APP.rootFolderId = localStorage.getItem('ws_root_folder') || '';
+  checkAuthCallback();
+});
+
+// Handle back button
+window.addEventListener('popstate', goBack);
+
+// Prevent pull-to-refresh on mobile
+document.addEventListener('touchstart', (e) => {
+  if (e.touches[0].clientY < 10) e.preventDefault();
+}, { passive: false });
+</script>
+</body>
+</html>
